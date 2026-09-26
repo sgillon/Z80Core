@@ -33,7 +33,8 @@ public sealed partial class Z80Cpu
 
     public void Reset();
     public int  Step();                      // returns T-state cost
-    public void RequestInterrupt();
+    public void RequestInterrupt();              // IM 2 vector byte = $FF
+    public void RequestInterrupt(byte vector);   // device-supplied IM 2 vector byte
     public void ClearInterrupt();
 
     // Registers, flag constants, Halted, TotalCycles, breakpoints,

@@ -100,12 +100,23 @@ public sealed partial class Z80Cpu
         Halted = false;
         WZ = 0;
         _intRequested = false;
+        _intVector = 0xFF;
         TotalCycles = 0;
         BreakpointTripped = false;
         IgnoreBreakpointOnce = false;
     }
 
-    public void RequestInterrupt() => _intRequested = true;
+    // Byte the interrupting device places on the data bus during the
+    // acknowledge cycle. Used by IM 2 as the low byte of the vector
+    // table address. $FF (floating bus) when the device supplies none.
+    private byte _intVector = 0xFF;
+
+    public void RequestInterrupt() => RequestInterrupt(0xFF);
+    public void RequestInterrupt(byte vector)
+    {
+        _intRequested = true;
+        _intVector = vector;
+    }
     public void ClearInterrupt() => _intRequested = false;
 
     private void IncR() { R = (byte)((R & 0x80) | ((R + 1) & 0x7F)); }
@@ -436,7 +447,7 @@ public sealed partial class Z80Cpu
                 return 13;
             case 2:
                 Push(PC);
-                ushort v = (ushort)((I << 8) | 0xFF);
+                ushort v = (ushort)((I << 8) | _intVector);
                 PC = ReadWord(v);
                 return 19;
         }

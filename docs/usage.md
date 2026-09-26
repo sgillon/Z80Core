@@ -209,10 +209,13 @@ _lastIrqState = counterReachedZero;
 To revoke a pending request (e.g. the peripheral was reset before the
 CPU got round to acknowledging), call `cpu.ClearInterrupt()`.
 
-In `IM 2`, the CPU reads a vector word from `(I:0xFF)` — i.e. the
-high byte of the vector address is `I` and the low byte is `0xFF`
-(the core doesn't model a device-supplied vector byte; it uses `0xFF`,
-which is the standard behaviour for systems without one).
+In `IM 2`, the CPU reads a vector word from `(I:vector)` — the high
+byte of the vector address is `I` and the low byte is the byte the
+interrupting device puts on the data bus during acknowledge. Pass it
+with `cpu.RequestInterrupt(vector)` (e.g. a Z80 PIO/CTC/SIO's
+programmed vector). The parameterless `RequestInterrupt()` uses
+`0xFF`, the floating-bus value for systems without a vectoring
+device.
 
 ## Reset and run from a clean slate
 
