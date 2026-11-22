@@ -435,7 +435,9 @@ public sealed partial class Z80Cpu
     {
         if (!_intRequested || !IFF1) return 0;
         _intRequested = false;
-        if (Halted) { Halted = false; PC++; }
+        // HALT's fetch has already moved PC past it, so the return address is
+        // the next instruction as it stands.
+        if (Halted) Halted = false;
         IFF1 = IFF2 = false;
         IncR();
         switch (IM)
